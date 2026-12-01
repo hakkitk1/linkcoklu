@@ -1,0 +1,19 @@
+---
+import Site from '../../layouts/Site.astro';
+import { ORNEKLER } from '../../lib/ornekler.js';
+import { profilHTML } from '../../lib/profil.js';
+export function getStaticPaths() {
+  return ORNEKLER.map((o) => ({ params: { slug: o.slug }, props: { o } }));
+}
+const { o } = Astro.props;
+---
+<Site baslik={`${o.profil.ad} — örnek nfcmatik sayfası`} cerceve={false}>
+  <main set:html={profilHTML(o.profil, { ornek: true })} />
+  <script is:inline type="application/json" id="profil-veri" set:html={JSON.stringify(o.profil)} />
+</Site>
+
+<script>
+  import { karekodPenceresiBagla } from '../../lib/karekod.js';
+  const veri = JSON.parse(document.getElementById('profil-veri')!.textContent!);
+  karekodPenceresiBagla(() => veri);
+</script>

@@ -1,0 +1,117 @@
+---
+import Site from '../layouts/Site.astro';
+import Telefon from '../components/Telefon.astro';
+import { ORNEKLER } from '../lib/ornekler.js';
+import { ikon } from '../lib/profil.js';
+const bul = (s: string) => ORNEKLER.find((o) => o.slug === s)!.profil;
+const ozellikler = [
+  ['link', 'Sınırsız bağlantı', 'Instagram, WhatsApp, menü, mağaza, randevu… Hepsini sırala, sürükle bırak ile yerini değiştir.'],
+  ['kamera', 'Hazır temalar', 'Altı tasarımcı teması ve üç düğme şekli. Renkler okunurluk için önceden dengelendi.'],
+  ['web', 'Karekod hazır', 'Her sayfanın karekodu anında üretilir. Baskıya hazır kartı tek tıkla PNG olarak indir.'],
+  ['telefon', 'NFC karta uygun', 'Sayfa bağlantını nfcmatik kartına yaz; telefona dokundurmak yeterli.'],
+  ['belge', 'Üyelik yok', 'Sayfanın tamamı bağlantının içinde taşınır. Hesap, şifre, sunucu yok.'],
+  ['magaza', 'Kendi reklamını yapar', 'Her sayfa ve kartın altında küçük bir davet var; seni gören, kendi sayfasını açar.'],
+];
+---
+<Site baslik="nfcmatik — Tüm bağlantıların tek sayfada, karekodlu">
+  <section class="kahraman">
+    <div class="kap kahraman-ic">
+      <div>
+        <span class="rozet"><b>YENİ</b> Karekod kartı artık tek tıkla</span>
+        <h1 class="kahraman-baslik">Tüm bağlantıların <em>tek sayfada.</em> Bir okutuşla paylaş.</h1>
+        <p class="alt">Instagram’dan menüne, WhatsApp’tan mağazana kadar her şeyi tek bir şık sayfada topla. Karekodunu bas, NFC kartına yaz, herkes bir dokunuşla ulaşsın.</p>
+        <form class="ad-al" action="/olustur" method="get">
+          <label class="gizli" for="ad">Adın veya işletmenin adı</label>
+          <span>nfcmatik/</span>
+          <input id="ad" name="ad" placeholder="adın veya işletmen" autocomplete="off" />
+          <button class="dugme dugme-ana" type="submit">Sayfamı oluştur</button>
+        </form>
+        <div class="guven"><span>Ücretsiz</span><span>Üyelik gerekmez</span><span>Karekod + NFC</span></div>
+      </div>
+      <div class="sahne" aria-hidden="true" inert>
+        <Telefon profil={bul('muzisyen')} sinif="t2" olcek={0.66} />
+        <Telefon profil={bul('kafe')} sinif="t1" olcek={0.66} />
+        <div class="yuzen-kart yk1"><canvas id="kahraman-qr"></canvas><div><b>Limon Kahve Evi</b><small>Masadaki karekodu okut</small></div></div>
+        <div class="yuzen-kart yk2"><i></i> Sayfa yayında</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bolum" id="nasil">
+    <div class="kap">
+      <div class="bolum-baslik">
+        <span class="ust-yazi">Nasıl çalışır</span>
+        <h2>Üç adımda yayında</h2>
+        <p>Kayıt formu, onay e-postası, kurulum yok. Yaz, seç, paylaş.</p>
+      </div>
+      <div class="adimlar">
+        <div class="adim"><h3>Bağlantılarını ekle</h3><p>Başlık ve adresi yaz; simge kendiliğinden seçilir. Sırayı sürükleyerek değiştir.</p></div>
+        <div class="adim"><h3>Temanı seç</h3><p>Hazır temalardan birini ve düğme şeklini seç. Önizleme her tuşta güncellenir.</p></div>
+        <div class="adim"><h3>Karekodu paylaş</h3><p>Bağlantını kopyala, karekod kartını indir ya da NFC kartına yaz.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bolum" style="padding-top:0">
+    <div class="kap bolum-baslik">
+      <span class="ust-yazi">Temalar</span>
+      <h2>Her işe yakışan bir görünüm</h2>
+      <p>Kafeden fotoğrafçıya, müzisyenden emlak danışmanına. Bir örneğe dokun, canlı sayfasını aç.</p>
+    </div>
+    <div class="vitrin">
+      {ORNEKLER.map((o) => (
+        <div class="vitrin-oge">
+          <div inert><Telefon profil={o.profil} /></div>
+          <a href={`/ornek/${o.slug}`}>{o.etiket} <small>· {o.profil.ad}</small></a>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="bolum bolum-koyu" id="karekod">
+    <div class="kap reklam-izgara">
+      <div>
+        <span class="ust-yazi">Karekod kartı</span>
+        <h2>Kartın, kendi reklamını kendisi yapar.</h2>
+        <p>Her sayfanın baskıya hazır bir karekod kartı var. Masana, vitrine, kartvizitine koy; okutan herkes doğrudan sayfana gelir.</p>
+        <ul class="dongu">
+          <li><b>1</b>Müşterin kartı okutur, bağlantılarına ulaşır.</li>
+          <li><b>2</b>Sayfanın altındaki davet, ona da kendi sayfasını açmayı önerir.</li>
+          <li><b>3</b>Yeni sayfa yeni bir kart, yeni bir kart yeni bir okuyucu demek.</li>
+        </ul>
+        <p style="margin-top:28px"><a class="dugme dugme-yesil" href="/olustur">Kartımı oluştur</a></p>
+      </div>
+      <div class="kart-onizleme" aria-hidden="true">
+        <div class="kb"><strong>Kerem Demir</strong><canvas id="kart-qr"></canvas><small>Telefon kamerasıyla okut</small></div>
+        <span>nfcmatik ile oluşturuldu</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="bolum">
+    <div class="kap">
+      <div class="bolum-baslik">
+        <span class="ust-yazi">Özellikler</span>
+        <h2>Az ayar, çok etki</h2>
+      </div>
+      <div class="ozellikler">
+        {ozellikler.map(([ik, b, p]) => (
+          <div class="ozellik"><div class="oi" set:html={ikon(ik, 22)} /><h3>{b}</h3><p>{p}</p></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="kap cagri">
+    <h2>Sayfan bir dakika uzağında.</h2>
+    <p>Ücretsiz, üyeliksiz. Hemen başla, beğenmezsen sil gitsin.</p>
+    <a class="dugme dugme-ana" href="/olustur">Ücretsiz oluştur</a>
+  </section>
+</Site>
+
+<script>
+  import { karekodCiz } from '../lib/karekod.js';
+  const kok = location.origin;
+  karekodCiz(document.getElementById('kahraman-qr') as HTMLCanvasElement, `${kok}/ornek/kafe`, 168);
+  karekodCiz(document.getElementById('kart-qr') as HTMLCanvasElement, `${kok}/ornek/nfcmatik`, 320);
+</script>

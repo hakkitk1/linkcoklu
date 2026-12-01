@@ -1,0 +1,8 @@
+---
+import { profilHTML } from '../lib/profil.js';
+interface Props { profil: any; sinif?: string; olcek?: number }
+const { profil, sinif = '', olcek } = Astro.props;
+---
+<div class:list={['telefon', sinif]} style={olcek ? `--s:${olcek}` : undefined}>
+  <div class="telefon-ekran"><div class="olcek" set:html={profilHTML(profil, { ornek: false })} /></div>
+</div>

@@ -1,0 +1,41 @@
+---
+import Site from '../layouts/Site.astro';
+---
+<Site baslik="nfcmatik" cerceve={false}>
+  <main id="kok"></main>
+  <template id="bozuk">
+    <div class="yok">
+      <div>
+        <h1>Bu bağlantı açılamadı</h1>
+        <p>Bağlantı eksik kopyalanmış olabilir. Sahibinden yeniden istemeyi dene.</p>
+        <a class="dugme dugme-ana" href="/olustur">Kendi sayfanı oluştur</a>
+      </div>
+    </div>
+  </template>
+</Site>
+
+<script>
+  import { coz, profilHTML } from '../lib/profil.js';
+  import { karekodPenceresiBagla } from '../lib/karekod.js';
+  const kok = document.getElementById('kok')!;
+  let profil: any = null;
+
+  async function goster() {
+    const kod = location.hash.slice(1);
+    try {
+      if (!kod) throw new Error('Bağlantıda profil yok');
+      profil = await coz(kod);
+      kok.innerHTML = profilHTML(profil);
+      document.title = `${profil.ad || 'Profil'} · nfcmatik`;
+    } catch (e) {
+      // Bozuk bağlantı boş sayfa göstermesin; ziyaretçiye ne olduğu söylenir.
+      console.error('Profil çözülemedi:', e);
+      profil = null;
+      document.title = 'Bağlantı açılamadı · nfcmatik';
+      kok.replaceChildren((document.getElementById('bozuk') as HTMLTemplateElement).content.cloneNode(true));
+    }
+  }
+  karekodPenceresiBagla(() => profil);
+  addEventListener('hashchange', goster);
+  goster();
+</script>

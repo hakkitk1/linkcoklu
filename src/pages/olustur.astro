@@ -1,0 +1,330 @@
+---
+import Site from '../layouts/Site.astro';
+import { TEMALAR, SEKILLER, IKON_ADLARI, ikon } from '../lib/profil.js';
+---
+<Site baslik="Sayfanı oluştur — nfcmatik">
+  <div class="duzen">
+    <div class="duzen-sol">
+      <h1>Sayfanı oluştur</h1>
+      <p class="duzen-alt">Değişiklikler bu tarayıcıda kendiliğinden saklanır. Bitince “Paylaş” sekmesinden bağlantını ve karekodunu al.</p>
+
+      <div class="sekmeler" role="tablist">
+        <button role="tab" aria-selected="true" aria-controls="s-icerik" id="t-icerik">İçerik</button>
+        <button role="tab" aria-selected="false" aria-controls="s-gorunum" id="t-gorunum">Görünüm</button>
+        <button role="tab" aria-selected="false" aria-controls="s-paylas" id="t-paylas">Paylaş</button>
+      </div>
+
+      <section id="s-icerik" role="tabpanel" aria-labelledby="t-icerik">
+        <div class="panel">
+          <h2>Profil</h2>
+          <div class="avatar-satir">
+            <div class="avatar-onizle" id="avatar-onizle"></div>
+            <div>
+              <label class="dugme dugme-cizgi dugme-kucuk" for="avatar-dosya">Fotoğraf yükle</label>
+              <input class="gizli" type="file" id="avatar-dosya" accept="image/png,image/jpeg,image/webp" />
+              <button type="button" class="dugme dugme-kucuk" id="avatar-sil" style="background:none;color:var(--soluk)">Kaldır</button>
+              <p class="bilgi" id="avatar-bilgi" style="margin-top:6px">Fotoğraf yoksa adının baş harfleri görünür.</p>
+            </div>
+          </div>
+          <div class="alan"><label for="ad">Ad veya işletme adı</label><input class="girdi" id="ad" maxlength="60" placeholder="ör. Limon Kahve Evi" /></div>
+          <div class="alan" style="margin:0"><label for="bio">Kısa açıklama</label><textarea class="girdi" id="bio" maxlength="160" placeholder="Ne yaptığını bir cümleyle anlat"></textarea></div>
+        </div>
+        <div class="panel">
+          <h2>Bağlantılar</h2>
+          <div id="linkler"></div>
+          <button type="button" class="ekle" id="link-ekle">+ Bağlantı ekle</button>
+        </div>
+      </section>
+
+      <section id="s-gorunum" role="tabpanel" aria-labelledby="t-gorunum" hidden>
+        <div class="panel">
+          <h2>Tema</h2>
+          <div class="tema-izgara">
+            {Object.entries(TEMALAR).map(([k, t]) => (
+              <button type="button" class="tema-sec" data-tema={k} aria-pressed="false"><span style={`background:${t.ornek}`}></span>{t.ad}</button>
+            ))}
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Düğme şekli</h2>
+          <div class="sekil-satir">
+            {Object.entries(SEKILLER).map(([k, ad]) => (
+              <button type="button" class="sekil-sec" data-sekil={k} aria-pressed="false">{ad}</button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="s-paylas" role="tabpanel" aria-labelledby="t-paylas" hidden>
+        <div class="panel">
+          <h2>Bağlantın ve karekodun</h2>
+          <div class="paylas-izgara">
+            <canvas id="paylas-qr"></canvas>
+            <div>
+              <div class="alan"><label for="paylas-url">Sayfa bağlantısı</label><input class="girdi" id="paylas-url" readonly /></div>
+              <div class="paylas-dugmeler">
+                <button type="button" class="dugme dugme-ana" id="kopyala">Bağlantıyı kopyala</button>
+                <a class="dugme dugme-cizgi" id="ac" target="_blank" rel="noopener">Sayfayı aç</a>
+                <button type="button" class="dugme dugme-yesil" id="kart-indir">Karekod kartını indir</button>
+              </div>
+              <p class="uyari" id="uzun-uyari" hidden>Bağlantı uzun olduğu için karekod sıklaştı ve uzaktan zor okunabilir. Profil fotoğrafını kaldırmak karekodu sadeleştirir.</p>
+              <p class="hata" id="qr-hata" hidden></p>
+              <p class="bilgi">Sayfan bu bağlantının içinde taşınır; bir şeyi değiştirirsen yeni bağlantıyı ve karekodu yeniden paylaş. Aynı bağlantıyı NFC kartına da yazabilirsin.</p>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Baştan başla</h2>
+          <p class="bilgi" style="margin:0 0 12px">Bu tarayıcıdaki taslağı siler. Paylaştığın bağlantılar çalışmaya devam eder.</p>
+          <button type="button" class="dugme dugme-cizgi dugme-kucuk" id="sifirla">Taslağı sil</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="duzen-sag" id="onizleme-alani" aria-label="Canlı önizleme">
+      <div class="telefon"><div class="telefon-ekran"><div class="olcek" id="onizleme" inert></div></div></div>
+    </aside>
+    <button type="button" class="dugme dugme-ana onizle-ac" id="onizle-ac">Önizleme</button>
+  </div>
+
+  <template id="link-sablon">
+    <div class="link-kart">
+      <button type="button" class="tutamak" title="Sürükleyerek taşı" aria-label="Sürükleyerek taşı" set:html={'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>'} />
+      <div class="link-alanlar">
+        <div class="ikili">
+          <input class="girdi" data-alan="baslik" maxlength="60" placeholder="Başlık (ör. Menüyü incele)" aria-label="Başlık" />
+          <select class="girdi" data-alan="ikon" aria-label="Simge">
+            <option value="oto">Simge: otomatik</option>
+            {Object.entries(IKON_ADLARI).map(([k, ad]) => <option value={k}>{ad}</option>)}
+          </select>
+        </div>
+        <input class="girdi" data-alan="url" maxlength="500" placeholder="Adres: instagram.com/…, wa.me/…, e-posta ya da telefon" aria-label="Adres" />
+      </div>
+      <div class="link-islem">
+        <button type="button" class="kucuk-dugme" data-islem="yukari" aria-label="Yukarı taşı">↑</button>
+        <button type="button" class="kucuk-dugme" data-islem="asagi" aria-label="Aşağı taşı">↓</button>
+        <button type="button" class="kucuk-dugme sil" data-islem="sil" aria-label="Sil" set:html={ikon('x', 14)} />
+      </div>
+    </div>
+  </template>
+</Site>
+
+<script>
+  import { BOS_PROFIL, profilHTML, kodla, basHarfler } from '../lib/profil.js';
+  import { karekodCiz, kartIndir, KAREKOD_UYARI_SINIRI } from '../lib/karekod.js';
+
+  const ANAHTAR = 'nfcmatik:profil';
+  const $ = (id: string) => document.getElementById(id) as any;
+
+  function yukle() {
+    try {
+      const kayit = localStorage.getItem(ANAHTAR);
+      if (kayit) return { ...BOS_PROFIL, ...JSON.parse(kayit) };
+    } catch (e) {
+      console.error('Taslak okunamadı, yeni sayfa açılıyor:', e);
+    }
+    const ad = new URLSearchParams(location.search).get('ad') || '';
+    return {
+      ...BOS_PROFIL,
+      ad,
+      linkler: [
+        { baslik: 'Instagram', url: '', ikon: 'instagram' },
+        { baslik: 'WhatsApp’tan yaz', url: '', ikon: 'whatsapp' },
+        { baslik: 'Web sitem', url: '', ikon: 'web' },
+      ],
+    };
+  }
+
+  let p = yukle();
+  let paylasUrl = '';
+
+  // ---- Kaydet + önizle + paylaşım bağlantısı
+  let zamanlayici: number | undefined;
+  function degisti() {
+    try {
+      localStorage.setItem(ANAHTAR, JSON.stringify(p));
+    } catch (e) {
+      console.error('Taslak kaydedilemedi:', e);
+      $('avatar-bilgi').textContent = 'Taslak bu tarayıcıya kaydedilemedi (depolama dolu olabilir).';
+    }
+    $('onizleme').innerHTML = profilHTML(p);
+    clearTimeout(zamanlayici);
+    zamanlayici = window.setTimeout(paylasimGuncelle, 250);
+  }
+
+  async function paylasimGuncelle() {
+    paylasUrl = `${location.origin}/p#${await kodla(p)}`;
+    $('paylas-url').value = paylasUrl;
+    $('ac').href = paylasUrl;
+    $('uzun-uyari').hidden = paylasUrl.length <= KAREKOD_UYARI_SINIRI;
+    $('qr-hata').hidden = true;
+    try {
+      await karekodCiz($('paylas-qr'), paylasUrl, 400);
+    } catch (e) {
+      $('qr-hata').textContent = 'Karekod üretilemedi: sayfa karekoda sığmayacak kadar uzun. Profil fotoğrafını kaldır.';
+      $('qr-hata').hidden = false;
+    }
+  }
+
+  // ---- Profil alanları
+  $('ad').value = p.ad;
+  $('bio').value = p.bio;
+  $('ad').addEventListener('input', (e: any) => { p.ad = e.target.value; avatarGoster(); degisti(); });
+  $('bio').addEventListener('input', (e: any) => { p.bio = e.target.value; degisti(); });
+
+  function avatarGoster() {
+    const el = $('avatar-onizle');
+    el.style.backgroundImage = p.avatar ? `url("${p.avatar}")` : '';
+    el.textContent = p.avatar ? '' : basHarfler(p.ad);
+  }
+
+  $('avatar-dosya').addEventListener('change', async (e: any) => {
+    const dosya: File | undefined = e.target.files[0];
+    e.target.value = '';
+    if (!dosya) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(dosya.type) || dosya.size > 10 * 1024 * 1024) {
+      $('avatar-bilgi').textContent = 'Yalnızca 10 MB’a kadar PNG, JPG veya WEBP yüklenebilir.';
+      return;
+    }
+    try {
+      const resim = await createImageBitmap(dosya);
+      // Fotoğraf bağlantının içine gömülür; 80 px karekodu okunur tutar.
+      const c = document.createElement('canvas');
+      c.width = c.height = 80;
+      const k = Math.min(resim.width, resim.height);
+      c.getContext('2d')!.drawImage(resim, (resim.width - k) / 2, (resim.height - k) / 2, k, k, 0, 0, 80, 80);
+      p.avatar = c.toDataURL('image/jpeg', 0.7);
+      $('avatar-bilgi').textContent = 'Fotoğraf eklendi.';
+      avatarGoster();
+      degisti();
+    } catch (err) {
+      console.error(err);
+      $('avatar-bilgi').textContent = 'Bu dosya okunamadı. Başka bir fotoğraf dene.';
+    }
+  });
+  $('avatar-sil').addEventListener('click', () => { p.avatar = ''; $('avatar-bilgi').textContent = 'Fotoğraf kaldırıldı.'; avatarGoster(); degisti(); });
+
+  // ---- Bağlantı listesi
+  const liste = $('linkler');
+  const sablon = $('link-sablon') as HTMLTemplateElement;
+
+  function listeCiz() {
+    liste.replaceChildren(
+      ...p.linkler.map((l: any, i: number) => {
+        const kart = (sablon.content.cloneNode(true) as DocumentFragment).firstElementChild as HTMLElement;
+        kart.dataset.i = String(i);
+        kart.querySelectorAll<HTMLInputElement>('[data-alan]').forEach((g) => (g.value = l[g.dataset.alan!] || (g.dataset.alan === 'ikon' ? 'oto' : '')));
+        return kart;
+      }),
+    );
+  }
+
+  const sira = (el: Element) => Number((el.closest('.link-kart') as HTMLElement).dataset.i);
+  liste.addEventListener('input', (e: any) => {
+    const alan = e.target.dataset.alan;
+    if (!alan) return;
+    p.linkler[sira(e.target)][alan] = e.target.value;
+    degisti();
+  });
+  liste.addEventListener('click', (e: any) => {
+    const d = e.target.closest('[data-islem]');
+    if (!d) return;
+    const i = sira(d);
+    const islem = d.dataset.islem;
+    if (islem === 'sil') p.linkler.splice(i, 1);
+    const j = islem === 'yukari' ? i - 1 : islem === 'asagi' ? i + 1 : -1;
+    if (j >= 0 && j < p.linkler.length) [p.linkler[i], p.linkler[j]] = [p.linkler[j], p.linkler[i]];
+    listeCiz();
+    degisti();
+  });
+  $('link-ekle').addEventListener('click', () => {
+    p.linkler.push({ baslik: '', url: '', ikon: 'oto' });
+    listeCiz();
+    degisti();
+    (liste.lastElementChild?.querySelector('input') as HTMLInputElement)?.focus();
+  });
+
+  // Sürükle-bırak: yalnızca tutamaktan başlar, yoksa girdilerde metin seçilemez.
+  let surukle = -1;
+  liste.addEventListener('pointerdown', (e: any) => {
+    const t = e.target.closest('.tutamak');
+    if (t) t.closest('.link-kart').draggable = true;
+  });
+  liste.addEventListener('dragstart', (e: any) => { surukle = sira(e.target); e.target.classList.add('surukle'); });
+  liste.addEventListener('dragover', (e: any) => {
+    const k = e.target.closest('.link-kart');
+    if (!k || surukle < 0) return;
+    e.preventDefault();
+    liste.querySelectorAll('.hedef').forEach((x: Element) => x.classList.remove('hedef'));
+    k.classList.add('hedef');
+  });
+  liste.addEventListener('drop', (e: any) => {
+    const k = e.target.closest('.link-kart');
+    if (!k || surukle < 0) return;
+    e.preventDefault();
+    const [oge] = p.linkler.splice(surukle, 1);
+    p.linkler.splice(sira(k), 0, oge);
+    listeCiz();
+    degisti();
+  });
+  liste.addEventListener('dragend', () => { surukle = -1; listeCiz(); });
+
+  // ---- Görünüm
+  function gorunumIsaretle() {
+    document.querySelectorAll<HTMLElement>('.tema-sec').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tema === p.tema)));
+    document.querySelectorAll<HTMLElement>('.sekil-sec').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sekil === p.sekil)));
+  }
+  document.addEventListener('click', (e: any) => {
+    const t = e.target.closest('.tema-sec, .sekil-sec');
+    if (!t) return;
+    if (t.dataset.tema) p.tema = t.dataset.tema;
+    if (t.dataset.sekil) p.sekil = t.dataset.sekil;
+    gorunumIsaretle();
+    degisti();
+  });
+
+  // ---- Sekmeler
+  document.querySelectorAll<HTMLButtonElement>('[role=tab]').forEach((sekme) =>
+    sekme.addEventListener('click', () => {
+      document.querySelectorAll<HTMLButtonElement>('[role=tab]').forEach((s) => {
+        const secili = s === sekme;
+        s.setAttribute('aria-selected', String(secili));
+        $(s.getAttribute('aria-controls')!).hidden = !secili;
+      });
+    }),
+  );
+
+  // ---- Paylaş
+  $('kopyala').addEventListener('click', async (e: any) => {
+    try {
+      await navigator.clipboard.writeText(paylasUrl);
+      e.target.textContent = 'Kopyalandı ✓';
+    } catch {
+      $('paylas-url').select();
+      e.target.textContent = 'Seçildi — Ctrl+C ile kopyala';
+    }
+    setTimeout(() => (e.target.textContent = 'Bağlantıyı kopyala'), 2200);
+  });
+  $('kart-indir').addEventListener('click', async () => {
+    try {
+      await kartIndir(p, paylasUrl);
+    } catch (e) {
+      $('qr-hata').textContent = 'Kart oluşturulamadı: sayfa karekoda sığmıyor. Profil fotoğrafını kaldır.';
+      $('qr-hata').hidden = false;
+    }
+  });
+  $('sifirla').addEventListener('click', () => {
+    if (!confirm('Bu tarayıcıdaki taslak silinsin mi?')) return;
+    localStorage.removeItem(ANAHTAR);
+    location.href = '/olustur';
+  });
+  $('onizle-ac').addEventListener('click', (e: any) => {
+    const acik = $('onizleme-alani').classList.toggle('acik');
+    e.target.textContent = acik ? 'Düzenlemeye dön' : 'Önizleme';
+  });
+
+  listeCiz();
+  avatarGoster();
+  gorunumIsaretle();
+  degisti();
+</script>

@@ -1,0 +1,25 @@
+---
+import Site from '../layouts/Site.astro';
+import Telefon from '../components/Telefon.astro';
+import { ORNEKLER } from '../lib/ornekler.js';
+---
+<Site baslik="Örnek sayfalar — nfcmatik">
+  <section class="bolum" style="padding-top:72px">
+    <div class="kap">
+      <div class="bolum-baslik">
+        <span class="ust-yazi">Örnekler</span>
+        <h2>Farklı işler, farklı görünümler</h2>
+        <p>Aşağıdaki sayfalar tasarım örneğidir; kişi ve işletmeler kurgusaldır. Birine dokun, canlı halini ve karekodunu gör.</p>
+      </div>
+      <div class="galeri">
+        {ORNEKLER.map((o) => (
+          <div class="vitrin-oge">
+            <div inert><Telefon profil={o.profil} /></div>
+            <a href={`/ornek/${o.slug}`}>{o.etiket} <small>· {o.profil.ad}</small></a>
+          </div>
+        ))}
+      </div>
+      <p style="text-align:center;margin-top:64px"><a class="dugme dugme-ana" href="/olustur">Kendi sayfanı oluştur</a></p>
+    </div>
+  </section>
+</Site>
