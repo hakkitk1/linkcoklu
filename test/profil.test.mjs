@@ -44,3 +44,25 @@ test('geçersiz tema/şekil beyaz listeye düşer', () => {
   const html = profilHTML({ ...profil, tema: '"><script>', sekil: 'x' });
   assert.match(html, /data-tema="nane" data-sekil="yuvarlak"/);
 });
+
+test('3D avatar yalnızca güvenli kaynaktan basılır', () => {
+  const html = (src) => profilHTML({ ...profil, avatar3d: src });
+  assert.match(html('/linkcoklu/avatar/berber-avatar.webp'), /class="pf-3d" src="\/linkcoklu\/avatar\/berber-avatar\.webp"/);
+  assert.doesNotMatch(html('javascript:alert(1)'), /pf-3d/);
+  assert.doesNotMatch(html('//kotu.example/x.webp'), /pf-3d/);
+  assert.doesNotMatch(html('/x.svg'), /pf-3d/);
+});
+
+test('kullanıcı adı temizlenir, düğme stili beyaz listeye düşer', async () => {
+  const { kullaniciTemizle } = await import('../src/lib/profil.js');
+  assert.equal(kullaniciTemizle('@Şükrü Öz!'), 'sukruoz');
+  assert.match(profilHTML({ ...profil, dugme: '"><b>' }), /data-dugme="dolgu"/);
+});
+
+test('her sektör örneği geçerli ve benzersiz', async () => {
+  const { SEKTORLER } = await import('../src/lib/sektorler.js');
+  const slug = new Set(SEKTORLER.map((s) => s.slug));
+  assert.equal(slug.size, SEKTORLER.length);
+  assert.equal(SEKTORLER.filter((s) => s.profil.avatar3d).length, 5);
+  for (const s of SEKTORLER) assert.ok(s.profil.linkler.length >= 3, s.slug + ' az bağlantı');
+});

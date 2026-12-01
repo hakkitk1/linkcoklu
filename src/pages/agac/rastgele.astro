@@ -1,0 +1,19 @@
+---
+import Site from '../../layouts/Site.astro';
+import { SEKTORLER } from '../../lib/sektorler.js';
+import { yol } from '../../lib/yol.js';
+const adresler = SEKTORLER.map((s) => yol(`/agac/${s.slug}/`));
+---
+<Site baslik="Rastgele örnek · nfcmatik" cerceve={false}>
+  <div class="yok">
+    <div>
+      <h1>Rastgele bir örnek açılıyor…</h1>
+      <p><a href={yol('/agac/')}>Açılmazsa tüm örneklere göz at</a></p>
+    </div>
+  </div>
+  <script is:inline type="application/json" id="adresler" set:html={JSON.stringify(adresler)} />
+  <script is:inline>
+    const a = JSON.parse(document.getElementById('adresler').textContent);
+    location.replace(a[Math.floor(Math.random() * a.length)]);
+  </script>
+</Site>

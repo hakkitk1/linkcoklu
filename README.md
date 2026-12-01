@@ -9,6 +9,9 @@ sunucu ve veritabanı gerekmez.
 | Yol | İş |
 |---|---|
 | `/` | Tanıtım sayfası |
+| `/basla` | Adım adım kayıt: kullanıcı adı → ad & bio → kategorili bağlantılar → 3D avatar paketi (1$/ay) → tema + paylaşım |
+| `/agac`, `/agac/<sektör>` | Her sektörden bir örnek (73 sayfa); örnek bağlantılar rastgele başka bir sektöre gider |
+| `/agac/rastgele` | Rastgele bir örneğe yönlendirir |
 | `/olustur` | Düzenleyici: içerik, tema, düğme şekli, canlı önizleme, karekod, kart indirme |
 | `/p#…` | Paylaşılan profil (veri bağlantının `#` kısmında, sıkıştırılmış) |
 | `/ornekler`, `/ornek/<ad>` | Kurgusal örnek sayfalar (6 tema) |
@@ -19,6 +22,19 @@ Her profil sayfasının altında “nfcmatik ile sen de ücretsiz sayfanı oluş
 rozeti, indirilen karekod kartının altında da “nfcmatik ile oluşturuldu”
 satırı vardır. Kartı okutan ziyaretçi profile, profildeki rozet de
 oluşturucuya gelir.
+
+## 3D avatar paketi (1$/ay)
+
+Örnek avatarlar Figma'nın gpt-image modeliyle üretildi (`public/avatar/`:
+her biri için orijinal fotoğraf + avatar; kişiler kurgusal).
+Satış statik sitede dış bağlantıyla yürür; `src/lib/ayarlar.js` içinde:
+
+- `odemeUrl`: ödeme sağlayıcısının ödeme bağlantısı (Shopier, iyzico, Stripe Payment Link…)
+- `teslimWhatsapp`: ödeme sonrası fotoğrafın gönderileceği hat
+
+İkisi boşken sayfa "ödeme henüz bağlanmadı" der, satın alındı gibi davranmaz.
+Kullanıcının fotoğrafından otomatik avatar üretimi için görsel API anahtarını
+tutan bir sunucu ucu gerekir; şu an teslim elle (Figma'da üretim) yapılır.
 
 ## Çalıştırma
 

@@ -1,6 +1,6 @@
 ---
 import Site from '../layouts/Site.astro';
-import { TEMALAR, SEKILLER, IKON_ADLARI, ikon } from '../lib/profil.js';
+import { TEMALAR, SEKILLER, DUGMELER, IKON_ADLARI, ikon } from '../lib/profil.js';
 ---
 <Site baslik="Sayfanı oluştur — nfcmatik">
   <div class="duzen">
@@ -26,6 +26,7 @@ import { TEMALAR, SEKILLER, IKON_ADLARI, ikon } from '../lib/profil.js';
               <p class="bilgi" id="avatar-bilgi" style="margin-top:6px">Fotoğraf yoksa adının baş harfleri görünür.</p>
             </div>
           </div>
+          <div class="alan"><label for="kullanici">Kullanıcı adı</label><input class="girdi" id="kullanici" maxlength="30" placeholder="ör. limonkahve" /></div>
           <div class="alan"><label for="ad">Ad veya işletme adı</label><input class="girdi" id="ad" maxlength="60" placeholder="ör. Limon Kahve Evi" /></div>
           <div class="alan" style="margin:0"><label for="bio">Kısa açıklama</label><textarea class="girdi" id="bio" maxlength="160" placeholder="Ne yaptığını bir cümleyle anlat"></textarea></div>
         </div>
@@ -50,6 +51,14 @@ import { TEMALAR, SEKILLER, IKON_ADLARI, ikon } from '../lib/profil.js';
           <div class="sekil-satir">
             {Object.entries(SEKILLER).map(([k, ad]) => (
               <button type="button" class="sekil-sec" data-sekil={k} aria-pressed="false">{ad}</button>
+            ))}
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Düğme stili</h2>
+          <div class="sekil-satir">
+            {Object.entries(DUGMELER).map(([k, ad]) => (
+              <button type="button" class="sekil-sec dugme-stil" data-dugme={k} aria-pressed="false">{ad}</button>
             ))}
           </div>
         </div>
@@ -110,7 +119,7 @@ import { TEMALAR, SEKILLER, IKON_ADLARI, ikon } from '../lib/profil.js';
 </Site>
 
 <script>
-  import { BOS_PROFIL, profilHTML, kodla, basHarfler } from '../lib/profil.js';
+  import { BOS_PROFIL, profilHTML, kodla, basHarfler, kullaniciTemizle } from '../lib/profil.js';
   import { karekodCiz, kartIndir, KAREKOD_UYARI_SINIRI } from '../lib/karekod.js';
   import { yol } from '../lib/yol.js';
 
@@ -168,6 +177,13 @@ import { TEMALAR, SEKILLER, IKON_ADLARI, ikon } from '../lib/profil.js';
   }
 
   // ---- Profil alanları
+  $('kullanici').value = p.kullanici || '';
+  $('kullanici').addEventListener('input', (e: any) => {
+    const temiz = kullaniciTemizle(e.target.value);
+    if (temiz !== e.target.value) e.target.value = temiz;
+    p.kullanici = temiz;
+    degisti();
+  });
   $('ad').value = p.ad;
   $('bio').value = p.bio;
   $('ad').addEventListener('input', (e: any) => { p.ad = e.target.value; avatarGoster(); degisti(); });
@@ -273,13 +289,15 @@ import { TEMALAR, SEKILLER, IKON_ADLARI, ikon } from '../lib/profil.js';
   // ---- Görünüm
   function gorunumIsaretle() {
     document.querySelectorAll<HTMLElement>('.tema-sec').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tema === p.tema)));
-    document.querySelectorAll<HTMLElement>('.sekil-sec').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sekil === p.sekil)));
+    document.querySelectorAll<HTMLElement>('.sekil-sec[data-sekil]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sekil === p.sekil)));
+    document.querySelectorAll<HTMLElement>('.dugme-stil').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dugme === p.dugme)));
   }
   document.addEventListener('click', (e: any) => {
     const t = e.target.closest('.tema-sec, .sekil-sec');
     if (!t) return;
     if (t.dataset.tema) p.tema = t.dataset.tema;
     if (t.dataset.sekil) p.sekil = t.dataset.sekil;
+    if (t.dataset.dugme) p.dugme = t.dataset.dugme;
     gorunumIsaretle();
     degisti();
   });

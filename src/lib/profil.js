@@ -11,9 +11,15 @@ export const TEMALAR = {
   neon: { ad: 'Neon', ornek: 'linear-gradient(135deg,#7c3aed,#db2777 55%,#f97316)' },
   mermer: { ad: 'Mermer', ornek: 'linear-gradient(180deg,#ffffff,#f1f1f1)' },
   okyanus: { ad: 'Okyanus', ornek: 'linear-gradient(170deg,#0c4a6e,#0e7490 60%,#14b8a6)' },
+  seftali: { ad: 'Şeftali', ornek: 'linear-gradient(160deg,#fff1e6,#fecaca)' },
+  lavanta: { ad: 'Lavanta', ornek: 'linear-gradient(160deg,#f5f3ff,#ddd6fe)' },
+  kiraz: { ad: 'Kiraz', ornek: 'linear-gradient(160deg,#ffffff,#fee2e2)' },
+  limon: { ad: 'Limon', ornek: 'linear-gradient(160deg,#ffffff,#ecfccb)' },
 };
 
 export const SEKILLER = { yuvarlak: 'Yuvarlak', hap: 'Hap', koseli: 'Köşeli' };
+
+export const DUGMELER = { dolgu: 'Dolgu', cizgi: 'Çizgi', golge: 'Sert gölge', cam: 'Cam', yumusak: 'Yumuşak' };
 
 const IKON_YOL = {
   link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
@@ -76,28 +82,54 @@ export function guvenliUrl(url = '') {
   return 'https://' + u;
 }
 
-const guvenliResim = (src = '') => (/^(https:\/\/|data:image\/(png|jpeg|webp);base64,)/i.test(src) ? src : '');
+// Site içi yol (/avatar/x.webp) yalnızca resim uzantısıyla kabul edilir.
+// Ölçüldü: "//baska.site/x.webp" ilk desene uyuyordu; tarayıcı bunu başka
+// alan adından yükler. (?!\/) ile ikinci eğik çizgi reddedilir.
+const guvenliResim = (src = '') =>
+  /^(https:\/\/|data:image\/(png|jpeg|webp);base64,)/i.test(src) || /^\/(?!\/)[\w/.-]+\.(webp|png|jpe?g)$/i.test(src) ? src : '';
 
 export function basHarfler(ad = '') {
   return ad.trim().split(/\s+/).slice(0, 2).map((p) => p[0] || '').join('').toLocaleUpperCase('tr-TR') || '?';
 }
 
+// Kullanıcı adı adres çubuğuna benzer biçimde tutulur: küçük harf, rakam, . _ -
+export const kullaniciTemizle = (s = '') =>
+  s.toLocaleLowerCase('tr-TR').replace(/^[@/]+/, '')
+    .replace(/[çğıöşü]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c])
+    .replace(/[^a-z0-9._-]/g, '').slice(0, 30);
+
 export const BOS_PROFIL = {
+  kullanici: '',
   ad: '',
   bio: '',
   avatar: '',
+  avatar3d: '',
   tema: 'nane',
   sekil: 'yuvarlak',
+  dugme: 'dolgu',
   linkler: [],
 };
 
 export function profilHTML(p, { ornek = false, reklamUrl = yol('/olustur/') } = {}) {
   const tema = TEMALAR[p.tema] ? p.tema : 'nane';
   const sekil = SEKILLER[p.sekil] ? p.sekil : 'yuvarlak';
+  const dugme = DUGMELER[p.dugme] ? p.dugme : 'dolgu';
   const resim = guvenliResim(p.avatar);
-  const avatar = resim
-    ? `<img class="pf-avatar" src="${kac(resim)}" alt="">`
-    : `<div class="pf-avatar pf-harf">${kac(basHarfler(p.ad))}</div>`;
+  const resim3d = guvenliResim(p.avatar3d);
+  const kullanici = kullaniciTemizle(p.kullanici);
+  const ust = resim3d
+    ? `<div class="pf-sahne">
+      <img class="pf-3d" src="${kac(resim3d)}" alt="${kac(p.ad || '')} avatarı">
+      <div class="pf-sahne-yazi">
+        ${kullanici ? `<span class="pf-kullanici">@${kac(kullanici)}</span>` : ''}
+        <h1 class="pf-ad">${kac(p.ad || 'Adın')}</h1>
+      </div>
+    </div>
+    ${p.bio ? `<p class="pf-bio">${kac(p.bio)}</p>` : ''}`
+    : `${resim ? `<img class="pf-avatar" src="${kac(resim)}" alt="">` : `<div class="pf-avatar pf-harf">${kac(basHarfler(p.ad))}</div>`}
+    <h1 class="pf-ad">${kac(p.ad || 'Adın')}</h1>
+    ${kullanici ? `<span class="pf-kullanici">@${kac(kullanici)}</span>` : ''}
+    ${p.bio ? `<p class="pf-bio">${kac(p.bio)}</p>` : ''}`;
   const linkler = (p.linkler || [])
     .filter((l) => l.baslik || l.url)
     .map((l) => {
@@ -107,12 +139,10 @@ export function profilHTML(p, { ornek = false, reklamUrl = yol('/olustur/') } = 
         <span class="pf-ok" aria-hidden="true">${ikon('link', 14)}</span></a></li>`;
     })
     .join('');
-  return `<div class="pf" data-tema="${tema}" data-sekil="${sekil}">
+  return `<div class="pf${resim3d ? ' pf-3dli' : ''}" data-tema="${tema}" data-sekil="${sekil}" data-dugme="${dugme}">
   ${ornek ? '<div class="pf-ornek">Örnek sayfa</div>' : ''}
   <div class="pf-ic">
-    ${avatar}
-    <h1 class="pf-ad">${kac(p.ad || 'Adın')}</h1>
-    ${p.bio ? `<p class="pf-bio">${kac(p.bio)}</p>` : ''}
+    ${ust}
     <ul class="pf-linkler">${linkler || '<li class="pf-bos">Henüz bağlantı yok</li>'}</ul>
     <button type="button" class="pf-qr-ac">${ikon('kamera', 16)} Karekodu göster</button>
     <a class="pf-reklam" href="${kac(reklamUrl)}"><span class="pf-reklam-nokta"></span>nfcmatik ile sen de ücretsiz sayfanı oluştur</a>

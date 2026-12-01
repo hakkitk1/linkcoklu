@@ -1,0 +1,345 @@
+---
+import Site from '../layouts/Site.astro';
+import OnceSonra from '../components/OnceSonra.astro';
+import { TEMALAR, DUGMELER, ikon } from '../lib/profil.js';
+import { SEKTORLER } from '../lib/sektorler.js';
+import { AVATAR_PAKETI } from '../lib/ayarlar.js';
+import { yol } from '../lib/yol.js';
+
+const ornek = SEKTORLER.find((s) => s.slug === 'berber')!;
+const avatarlar = SEKTORLER.filter((s) => s.avatarAdi);
+
+// Bağlantı kategorileri: her çip, başlığı ve simgesi hazır bir satır ekler.
+const KATEGORI = [
+  ['Sosyal medya', [['Instagram', 'instagram', 'instagram.com/'], ['TikTok', 'tiktok', 'tiktok.com/@'], ['YouTube', 'youtube', 'youtube.com/@'], ['X', 'x', 'x.com/'], ['LinkedIn', 'linkedin', 'linkedin.com/in/']]],
+  ['İletişim', [['WhatsApp’tan yaz', 'whatsapp', 'wa.me/90'], ['Hemen ara', 'telefon', '+90 '], ['E-posta gönder', 'mail', '']]],
+  ['Satış', [['Online mağaza', 'magaza', ''], ['Menü / katalog', 'belge', ''], ['Fiyat listesi', 'belge', '']]],
+  ['Randevu', [['Randevu al', 'takvim', ''], ['Rezervasyon', 'takvim', '']]],
+  ['İçerik', [['Web sitem', 'web', ''], ['Blog', 'belge', ''], ['Podcast / müzik', 'muzik', 'open.spotify.com/'], ['Portfolyo', 'kamera', '']]],
+  ['Konum', [['Yol tarifi', 'konum', 'maps.google.com/?q='], ['Hizmet bölgem', 'konum', '']]],
+] as const;
+---
+<Site baslik="Sayfanı oluştur — nfcmatik">
+  <div class="sihirbaz">
+    <div class="sh-sol">
+      <ol class="sh-adimlar" aria-label="Adımlar">
+        <li data-adim="1">Kullanıcı adı</li><li data-adim="2">Ad & bio</li><li data-adim="3">Bağlantılar</li><li data-adim="4">Avatar</li><li data-adim="5">Yayında</li>
+      </ol>
+
+      <!-- 1 -->
+      <form class="sh-adim" data-adim="1">
+        <h1>Önce adresini seç</h1>
+        <p class="sh-alt">Sayfanda <b>@kullanıcı adı</b> olarak görünür. Harf, rakam, nokta ve alt çizgi kullanabilirsin.</p>
+        <label class="sh-kullanici">
+          <span>nfcmatik/</span>
+          <input id="kullanici" name="kullanici" placeholder="kullaniciadi" autocomplete="off" required minlength="3" maxlength="30" />
+        </label>
+        <p class="hata" id="kullanici-hata" hidden>En az 3 karakter gir.</p>
+        <div class="sh-dugmeler"><button class="dugme dugme-ana" type="submit">Devam et</button></div>
+      </form>
+
+      <!-- 2 -->
+      <form class="sh-adim" data-adim="2" hidden>
+        <h1>Sayfana bir ad ver</h1>
+        <p class="sh-alt">İşletmenin, markanın ya da kendi adın. Altına kısa bir açıklama yaz.</p>
+        <div class="alan"><label for="ad">Sayfa adı</label><input class="girdi" id="ad" maxlength="60" required placeholder="ör. Mert Usta" /></div>
+        <div class="alan"><label for="bio">Bio</label><textarea class="girdi" id="bio" maxlength="160" placeholder="ör. Fade ve sakal tasarımı. Randevusuz bekleme yok."></textarea><small class="sayac"><span id="bio-sayac">0</span>/160</small></div>
+        <div class="sh-dugmeler"><button class="dugme dugme-cizgi geri" type="button">Geri</button><button class="dugme dugme-ana" type="submit">Devam et</button></div>
+      </form>
+
+      <!-- 3 -->
+      <form class="sh-adim" data-adim="3" hidden>
+        <h1>Bağlantılarını ekle</h1>
+        <p class="sh-alt">Bir kategoriye dokun, istediğin bağlantıyı seç; adresini yaz. Sırayı sonra da değiştirebilirsin.</p>
+        <div class="kat-sekmeler" role="tablist">
+          {KATEGORI.map(([k], i) => <button type="button" role="tab" class="kat-sekme" aria-selected={i === 0 ? 'true' : 'false'} data-i={i}>{k}</button>)}
+        </div>
+        {KATEGORI.map(([, ogeler], i) => (
+          <div class="kat-ogeler" data-i={i} hidden={i !== 0}>
+            {ogeler.map(([b, ik, on]) => (
+              <button type="button" class="kat-oge" data-baslik={b} data-ikon={ik} data-on={on}><span set:html={ikon(ik, 18)} />{b}<i>+</i></button>
+            ))}
+          </div>
+        ))}
+        <ul class="sh-linkler" id="sh-linkler"></ul>
+        <p class="sh-bos" id="sh-bos">Henüz bağlantı eklemedin.</p>
+        <div class="sh-dugmeler"><button class="dugme dugme-cizgi geri" type="button">Geri</button><button class="dugme dugme-ana" type="submit">Devam et</button></div>
+      </form>
+
+      <!-- 4 -->
+      <form class="sh-adim" data-adim="4" id="avatar" hidden>
+        <h1>3D avatarını oluştur</h1>
+        <p class="sh-alt">Fotoğrafın, sayfanın tepesinde köşeden bakan bir karaktere dönüşür. Ücretli pakettir; istersen bu adımı atlayıp fotoğrafını yuvarlak profil resmi olarak kullanabilirsin.</p>
+        <div class="paket">
+          <div class="paket-ust">
+            <div><b>3D Avatar paketi</b><small>Her ay yeniden çizim hakkı · istediğin an iptal</small></div>
+            <div class="fiyat">{AVATAR_PAKETI.fiyat}<small>/{AVATAR_PAKETI.donem}</small></div>
+          </div>
+          <div class="paket-ornek">
+            <OnceSonra once={ornek.once!} sonra={ornek.profil.avatar3d} ad={ornek.profil.ad} />
+            <div class="paket-seridi">
+              {avatarlar.map((s) => <img src={s.profil.avatar3d} alt={`${s.sektor} avatar örneği`} loading="lazy" />)}
+              <a href={yol('/agac/')}>Tüm örnekler →</a>
+            </div>
+          </div>
+          <label class="foto-sec">
+            <input type="file" id="foto" accept="image/png,image/jpeg,image/webp" class="gizli" />
+            <span class="foto-onizle" id="foto-onizle" set:html={ikon('kamera', 22)} />
+            <span><b>Fotoğrafını seç</b><small id="foto-bilgi">Yüzün net göründüğü, tek kişilik bir fotoğraf. Fotoğraf yalnızca bu tarayıcıda kalır.</small></span>
+          </label>
+          <button type="button" class="dugme dugme-yesil satin-al" id="satin-al">{AVATAR_PAKETI.fiyat}/{AVATAR_PAKETI.donem} ile avatarımı oluştur</button>
+          <div class="uyari" id="odeme-durum" hidden></div>
+          <button type="button" class="dugme dugme-cizgi dugme-kucuk" id="profil-foto" hidden>Bu fotoğrafı ücretsiz profil resmi yap</button>
+        </div>
+        <div class="sh-dugmeler"><button class="dugme dugme-cizgi geri" type="button">Geri</button><button class="dugme dugme-ana" type="submit">Şimdilik atla</button></div>
+      </form>
+
+      <!-- 5 -->
+      <form class="sh-adim" data-adim="5" hidden>
+        <h1>Sayfan hazır 🎉</h1>
+        <p class="sh-alt">Son dokunuş: bir tema ve düğme stili seç. Bağlantını ve karekodunu hemen paylaşabilirsin.</p>
+        <span class="etiket">Tema</span>
+        <div class="tema-satir">
+          {Object.entries(TEMALAR).map(([k, t]) => <button type="button" class="tema-nokta" data-tema={k} aria-pressed="false" title={t.ad} style={`background:${t.ornek}`}><span class="gizli">{t.ad}</span></button>)}
+        </div>
+        <span class="etiket">Düğme stili</span>
+        <div class="sekil-satir" style="margin-bottom:22px">
+          {Object.entries(DUGMELER).map(([k, ad]) => <button type="button" class="sekil-sec dugme-stil" data-dugme={k} aria-pressed="false">{ad}</button>)}
+        </div>
+        <div class="paylas-izgara">
+          <canvas id="sh-qr"></canvas>
+          <div>
+            <div class="alan"><label for="sh-url">Sayfa bağlantın</label><input class="girdi" id="sh-url" readonly /></div>
+            <div class="paylas-dugmeler">
+              <button type="button" class="dugme dugme-ana" id="sh-kopyala">Kopyala</button>
+              <a class="dugme dugme-cizgi" id="sh-ac" target="_blank" rel="noopener">Sayfamı aç</a>
+              <a class="dugme dugme-cizgi" href={yol('/olustur/')}>Detaylı düzenle</a>
+            </div>
+            <p class="hata" id="sh-qr-hata" hidden></p>
+          </div>
+        </div>
+        <div class="sh-dugmeler"><button class="dugme dugme-cizgi geri" type="button">Geri</button></div>
+      </form>
+    </div>
+
+    <aside class="sh-sag" aria-label="Canlı önizleme">
+      <div class="telefon"><div class="telefon-ekran"><div class="olcek" id="sh-onizleme" inert></div></div></div>
+    </aside>
+  </div>
+  <script is:inline type="application/json" id="paket" set:html={JSON.stringify(AVATAR_PAKETI)} />
+</Site>
+
+<script>
+  import { BOS_PROFIL, profilHTML, kodla, kullaniciTemizle, ikon } from '../lib/profil.js';
+  import { karekodCiz } from '../lib/karekod.js';
+  import { yol } from '../lib/yol.js';
+
+  const ANAHTAR = 'nfcmatik:profil';
+  const $ = (id: string) => document.getElementById(id) as any;
+  const paket = JSON.parse($('paket').textContent);
+
+  let p: any;
+  try {
+    p = { ...BOS_PROFIL, ...JSON.parse(localStorage.getItem(ANAHTAR) || '{}') };
+  } catch (e) {
+    console.error('Taslak okunamadı, yeni sayfa açılıyor:', e);
+    p = { ...BOS_PROFIL };
+  }
+  const gelen = new URLSearchParams(location.search).get('k');
+  if (gelen) p.kullanici = kullaniciTemizle(gelen);
+
+  function kaydet() {
+    try {
+      localStorage.setItem(ANAHTAR, JSON.stringify(p));
+    } catch (e) {
+      console.error('Taslak kaydedilemedi:', e);
+    }
+    $('sh-onizleme').innerHTML = profilHTML(p);
+  }
+
+  // ---- Adım geçişi
+  let adim = 1;
+  function git(n: number) {
+    adim = n;
+    document.querySelectorAll<HTMLElement>('.sh-adim').forEach((f) => (f.hidden = Number(f.dataset.adim) !== n));
+    document.querySelectorAll<HTMLElement>('.sh-adimlar li').forEach((li) => {
+      const a = Number(li.dataset.adim);
+      li.classList.toggle('aktif', a === n);
+      li.classList.toggle('bitti', a < n);
+    });
+    if (n === 5) paylasim();
+    (document.querySelector(`.sh-adim[data-adim="${n}"] input, .sh-adim[data-adim="${n}"] button`) as HTMLElement)?.focus({ preventScroll: true });
+    scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('.geri').forEach((b) => b.addEventListener('click', () => git(adim - 1)));
+
+  // 1 — kullanıcı adı
+  $('kullanici').value = p.kullanici;
+  $('kullanici').addEventListener('input', (e: any) => {
+    const temiz = kullaniciTemizle(e.target.value);
+    if (temiz !== e.target.value) e.target.value = temiz;
+    p.kullanici = temiz;
+    $('kullanici-hata').hidden = true;
+    kaydet();
+  });
+  document.querySelector('.sh-adim[data-adim="1"]')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (p.kullanici.length < 3) { $('kullanici-hata').hidden = false; return; }
+    git(2);
+  });
+
+  // 2 — ad ve bio
+  $('ad').value = p.ad;
+  $('bio').value = p.bio;
+  $('bio-sayac').textContent = p.bio.length;
+  $('ad').addEventListener('input', (e: any) => { p.ad = e.target.value; kaydet(); });
+  $('bio').addEventListener('input', (e: any) => { p.bio = e.target.value; $('bio-sayac').textContent = p.bio.length; kaydet(); });
+  document.querySelector('.sh-adim[data-adim="2"]')!.addEventListener('submit', (e) => { e.preventDefault(); git(3); });
+
+  // 3 — bağlantılar
+  document.querySelectorAll<HTMLElement>('.kat-sekme').forEach((s) =>
+    s.addEventListener('click', () => {
+      document.querySelectorAll('.kat-sekme').forEach((x) => x.setAttribute('aria-selected', String(x === s)));
+      document.querySelectorAll<HTMLElement>('.kat-ogeler').forEach((o) => (o.hidden = o.dataset.i !== s.dataset.i));
+    }),
+  );
+  const liste = $('sh-linkler');
+  function linkleriCiz() {
+    liste.replaceChildren(
+      ...p.linkler.map((l: any, i: number) => {
+        const li = document.createElement('li');
+        li.className = 'sh-link';
+        li.innerHTML = `<span class="sh-link-ikon">${ikon(l.ikon && l.ikon !== 'oto' ? l.ikon : 'link', 18)}</span>
+          <input class="girdi" data-alan="baslik" aria-label="Başlık" maxlength="60">
+          <input class="girdi" data-alan="url" aria-label="Adres" maxlength="500" placeholder="Adres">
+          <button type="button" class="kucuk-dugme sil" aria-label="Kaldır">×</button>`;
+        li.dataset.i = String(i);
+        (li.querySelector('[data-alan=baslik]') as HTMLInputElement).value = l.baslik;
+        (li.querySelector('[data-alan=url]') as HTMLInputElement).value = l.url;
+        return li;
+      }),
+    );
+    $('sh-bos').hidden = p.linkler.length > 0;
+  }
+  document.querySelectorAll<HTMLElement>('.kat-oge').forEach((b) =>
+    b.addEventListener('click', () => {
+      // Sosyal medya adreslerinin sonuna kullanıcı adı önerilir; kullanıcı düzeltebilir.
+      const on = b.dataset.on || '';
+      const url = /\/(@|in\/)?$/.test(on) && p.kullanici ? on + p.kullanici : on;
+      p.linkler.push({ baslik: b.dataset.baslik, ikon: b.dataset.ikon, url });
+      linkleriCiz();
+      kaydet();
+      (liste.lastElementChild?.querySelector('[data-alan=url]') as HTMLInputElement)?.focus();
+    }),
+  );
+  liste.addEventListener('input', (e: any) => {
+    const li = e.target.closest('.sh-link');
+    p.linkler[Number(li.dataset.i)][e.target.dataset.alan] = e.target.value;
+    kaydet();
+  });
+  liste.addEventListener('click', (e: any) => {
+    if (!e.target.closest('.sil')) return;
+    p.linkler.splice(Number(e.target.closest('.sh-link').dataset.i), 1);
+    linkleriCiz();
+    kaydet();
+  });
+  document.querySelector('.sh-adim[data-adim="3"]')!.addEventListener('submit', (e) => { e.preventDefault(); git(4); });
+
+  // 4 — avatar paketi
+  let foto = '';
+  $('foto').addEventListener('change', async (e: any) => {
+    const dosya: File | undefined = e.target.files[0];
+    e.target.value = '';
+    if (!dosya) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(dosya.type) || dosya.size > 10 * 1024 * 1024) {
+      $('foto-bilgi').textContent = 'Yalnızca 10 MB’a kadar PNG, JPG veya WEBP seçebilirsin.';
+      return;
+    }
+    try {
+      const r = await createImageBitmap(dosya);
+      const c = document.createElement('canvas');
+      c.width = c.height = 80;
+      const k = Math.min(r.width, r.height);
+      c.getContext('2d')!.drawImage(r, (r.width - k) / 2, (r.height - k) / 2, k, k, 0, 0, 80, 80);
+      foto = c.toDataURL('image/jpeg', 0.7);
+      $('foto-onizle').style.backgroundImage = `url("${foto}")`;
+      $('foto-onizle').textContent = '';
+      $('foto-bilgi').textContent = `${dosya.name} seçildi.`;
+      $('profil-foto').hidden = false;
+    } catch (err) {
+      console.error(err);
+      $('foto-bilgi').textContent = 'Bu dosya okunamadı. Başka bir fotoğraf dene.';
+    }
+  });
+  $('profil-foto').addEventListener('click', (e: any) => {
+    p.avatar = foto;
+    kaydet();
+    e.target.textContent = 'Profil resmi yapıldı ✓';
+  });
+  $('satin-al').addEventListener('click', () => {
+    const durum = $('odeme-durum');
+    durum.hidden = false;
+    if (!paket.odemeUrl) {
+      // Ödeme bağlantısı tanımlı değilken satın alındı gibi davranılmaz.
+      durum.textContent = 'Avatar paketi için ödeme altyapısı henüz bağlanmadı. Şimdilik bu adımı atlayabilir, fotoğrafını ücretsiz profil resmi yapabilirsin.';
+      return;
+    }
+    window.open(paket.odemeUrl, '_blank', 'noopener');
+    durum.innerHTML = '';
+    durum.append('Ödeme sayfası yeni sekmede açıldı. Ödeme tamamlanınca fotoğrafını ve kullanıcı adını (@' + p.kullanici + ') bize gönder; avatarın sayfana eklensin.');
+    if (paket.teslimWhatsapp) {
+      const a = document.createElement('a');
+      a.href = `https://wa.me/${paket.teslimWhatsapp}?text=${encodeURIComponent(`Avatar paketi: @${p.kullanici}`)}`;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.className = 'dugme dugme-ana dugme-kucuk';
+      a.style.marginTop = '10px';
+      a.textContent = 'Fotoğrafı WhatsApp’tan gönder';
+      durum.append(document.createElement('br'), a);
+    }
+  });
+  document.querySelector('.sh-adim[data-adim="4"]')!.addEventListener('submit', (e) => { e.preventDefault(); git(5); });
+
+  // 5 — tema, düğme, paylaşım
+  function isaretle() {
+    document.querySelectorAll<HTMLElement>('.tema-nokta').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tema === p.tema)));
+    document.querySelectorAll<HTMLElement>('.dugme-stil').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dugme === p.dugme)));
+  }
+  document.addEventListener('click', (e: any) => {
+    const t = e.target.closest('.tema-nokta, .dugme-stil');
+    if (!t) return;
+    if (t.dataset.tema) p.tema = t.dataset.tema;
+    if (t.dataset.dugme) p.dugme = t.dataset.dugme;
+    isaretle();
+    kaydet();
+    paylasim();
+  });
+  let url = '';
+  async function paylasim() {
+    url = `${location.origin}${yol('/p/')}#${await kodla(p)}`;
+    $('sh-url').value = url;
+    $('sh-ac').href = url;
+    $('sh-qr-hata').hidden = true;
+    try {
+      await karekodCiz($('sh-qr'), url, 400);
+    } catch {
+      $('sh-qr-hata').textContent = 'Karekod üretilemedi: sayfa karekoda sığmayacak kadar uzun. Profil fotoğrafını kaldır.';
+      $('sh-qr-hata').hidden = false;
+    }
+  }
+  $('sh-kopyala').addEventListener('click', async (e: any) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      e.target.textContent = 'Kopyalandı ✓';
+    } catch {
+      $('sh-url').select();
+      e.target.textContent = 'Seçildi — Ctrl+C';
+    }
+  });
+  document.querySelector('.sh-adim[data-adim="5"]')!.addEventListener('submit', (e) => e.preventDefault());
+
+  linkleriCiz();
+  isaretle();
+  kaydet();
+  git(location.hash === '#avatar' ? 4 : 1);
+</script>

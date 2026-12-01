@@ -1,0 +1,73 @@
+---
+import Site from '../../layouts/Site.astro';
+import Telefon from '../../components/Telefon.astro';
+import OnceSonra from '../../components/OnceSonra.astro';
+import { SEKTORLER, KATEGORILER } from '../../lib/sektorler.js';
+import { yol } from '../../lib/yol.js';
+const avatarlilar = SEKTORLER.filter((s) => s.avatarAdi);
+---
+<Site baslik="Link ağacı örnekleri — her sektörden bir sayfa · nfcmatik">
+  <section class="agac-ust">
+    <div class="kap">
+      <span class="ust-yazi">Link ağacı</span>
+      <h1>Her sektöre bir sayfa.<br /><em>{SEKTORLER.length} örnek</em>, {KATEGORILER.length} kategori.</h1>
+      <p>Berberden avukata, kamp alanından podcast’e. Hepsi kurgusal tasarım örnekleri; birine dokun, bağlantılarına tıkla, seni rastgele başka bir sektöre götürsün.</p>
+      <div class="agac-dugmeler">
+        <a class="dugme dugme-ana" href={yol('/agac/rastgele/')}>Rastgele bir örnek aç</a>
+        <a class="dugme dugme-cizgi" href={yol('/basla/')}>Kendi sayfanı oluştur</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="bolum" style="padding-top:72px">
+    <div class="kap">
+      <div class="bolum-baslik">
+        <span class="ust-yazi">3D avatar paketi · 1$ / ay</span>
+        <h2>Fotoğrafın, köşeden bakan bir karaktere dönüşsün</h2>
+        <p>Aşağıdaki beş örnekte solda orijinal fotoğraf, sağda ondan çevrilen avatar var. Ortadaki çizgiyi kaydırarak karşılaştır.</p>
+      </div>
+      <div class="avatar-izgara">
+        {avatarlilar.map((s) => (
+          <article class="avatar-kart">
+            <OnceSonra once={s.once!} sonra={s.profil.avatar3d} ad={s.profil.ad} />
+            <div class="avatar-kart-alt">
+              <div><b>{s.sektor}</b><small>@{s.profil.kullanici}</small></div>
+              <a class="dugme dugme-ana dugme-kucuk" href={yol(`/agac/${s.slug}/`)}>Sayfayı gör</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bolum" style="padding-top:0">
+    <div class="kap">
+      <div class="bolum-baslik">
+        <span class="ust-yazi">Tüm sektörler</span>
+        <h2>Kategorine göz at</h2>
+      </div>
+      <div class="filtre" role="group" aria-label="Kategori filtresi">
+        <button type="button" class="filtre-dugme" aria-pressed="true" data-k="">Tümü</button>
+        {KATEGORILER.map((k) => <button type="button" class="filtre-dugme" aria-pressed="false" data-k={k}>{k}</button>)}
+      </div>
+      <div class="galeri agac-galeri">
+        {SEKTORLER.map((s) => (
+          <div class="vitrin-oge" data-k={s.kategori}>
+            <div inert><Telefon profil={s.profil} /></div>
+            <a href={yol(`/agac/${s.slug}/`)}>{s.sektor} <small>· {s.kategori}</small></a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Site>
+
+<script>
+  const ogeler = document.querySelectorAll<HTMLElement>('.agac-galeri .vitrin-oge');
+  document.querySelectorAll<HTMLButtonElement>('.filtre-dugme').forEach((d) =>
+    d.addEventListener('click', () => {
+      document.querySelectorAll('.filtre-dugme').forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
+      ogeler.forEach((o) => (o.hidden = !!d.dataset.k && o.dataset.k !== d.dataset.k));
+    }),
+  );
+</script>

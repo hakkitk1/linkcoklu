@@ -1,0 +1,54 @@
+---
+import Site from '../../layouts/Site.astro';
+import OnceSonra from '../../components/OnceSonra.astro';
+import { SEKTORLER } from '../../lib/sektorler.js';
+import { profilHTML } from '../../lib/profil.js';
+import { yol } from '../../lib/yol.js';
+export function getStaticPaths() {
+  return SEKTORLER.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+const digerleri = SEKTORLER.filter((x) => x.slug !== s.slug).map((x) => yol(`/agac/${x.slug}/`));
+---
+<Site baslik={`${s.profil.ad} — ${s.sektor} örnek link sayfası · nfcmatik`} cerceve={false}>
+  <main set:html={profilHTML(s.profil, { ornek: true, reklamUrl: yol('/basla/') })} />
+
+  {s.once && (
+    <section class="avatar-nasil">
+      <div class="avatar-nasil-ic">
+        <div>
+          <span class="ust-yazi">3D avatar paketi</span>
+          <h2>Bu avatar bir fotoğraftan çevrildi</h2>
+          <p>Fotoğrafını yükle, yüz hatların, saçın ve gözlüğün korunarak köşeden bakan bir karaktere dönüşsün. Ayda 1$.</p>
+          <a class="dugme dugme-yesil" href={yol('/basla/#avatar')}>Avatarımı oluştur</a>
+        </div>
+        <OnceSonra once={s.once} sonra={s.profil.avatar3d} ad={s.profil.ad} />
+      </div>
+    </section>
+  )}
+
+  <nav class="agac-alt" aria-label="Örnekler arasında gezin">
+    <a href={yol('/agac/')}>← Tüm örnekler</a>
+    <a href="#" class="rastgele-git">Rastgele sonraki →</a>
+  </nav>
+
+  <script is:inline type="application/json" id="profil-veri" set:html={JSON.stringify(s.profil)} />
+  <script is:inline type="application/json" id="digerleri" set:html={JSON.stringify(digerleri)} />
+</Site>
+
+<script>
+  import { karekodPenceresiBagla } from '../../lib/karekod.js';
+  const veri = JSON.parse(document.getElementById('profil-veri')!.textContent!);
+  const digerleri: string[] = JSON.parse(document.getElementById('digerleri')!.textContent!);
+  karekodPenceresiBagla(() => veri);
+
+  // Örnek bağlantılar gerçek bir hesaba değil, rastgele başka bir sektör
+  // örneğine götürür: gezinen kişi her tıklamada farklı bir tasarım görür.
+  const rastgele = () => digerleri[Math.floor(Math.random() * digerleri.length)];
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest('.pf-link, .rastgele-git');
+    if (!a) return;
+    e.preventDefault();
+    location.href = rastgele();
+  });
+</script>

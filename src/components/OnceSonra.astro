@@ -1,0 +1,21 @@
+---
+// Önce/sonra kaydırıcısı: tarayıcının kendi range girdisi + CSS clip-path.
+interface Props { once: string; sonra: string; ad: string }
+const { once, sonra, ad } = Astro.props;
+---
+<div class="once-sonra">
+  <img src={once} alt={`${ad} — orijinal fotoğraf`} loading="lazy" />
+  <img class="os-sonra" src={sonra} alt={`${ad} — 3D avatar`} loading="lazy" />
+  <span class="os-cizgi"></span>
+  <span class="os-etiket os-e1">Fotoğraf</span>
+  <span class="os-etiket os-e2">Avatar</span>
+  <input type="range" min="0" max="100" value="50" aria-label="Önce ve sonra arasında kaydır" />
+</div>
+
+<script>
+  document.addEventListener('input', (e) => {
+    const g = e.target as HTMLInputElement;
+    const kutu = g.closest?.('.once-sonra') as HTMLElement | null;
+    if (kutu) kutu.style.setProperty('--k', g.value + '%');
+  });
+</script>

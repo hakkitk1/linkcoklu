@@ -2,9 +2,9 @@
 import { yol } from '../lib/yol.js';
 import Site from '../layouts/Site.astro';
 import Telefon from '../components/Telefon.astro';
-import { ORNEKLER } from '../lib/ornekler.js';
 import { ikon } from '../lib/profil.js';
-const bul = (s: string) => ORNEKLER.find((o) => o.slug === s)!.profil;
+import { SEKTORLER } from '../lib/sektorler.js';
+const sek = (s: string) => SEKTORLER.find((x) => x.slug === s)!.profil;
 const ozellikler = [
   ['link', 'Sınırsız bağlantı', 'Instagram, WhatsApp, menü, mağaza, randevu… Hepsini sırala, sürükle bırak ile yerini değiştir.'],
   ['kamera', 'Hazır temalar', 'Altı tasarımcı teması ve üç düğme şekli. Renkler okunurluk için önceden dengelendi.'],
@@ -18,21 +18,21 @@ const ozellikler = [
   <section class="kahraman">
     <div class="kap kahraman-ic">
       <div>
-        <span class="rozet"><b>YENİ</b> Karekod kartı artık tek tıkla</span>
+        <a class="rozet" href={yol("/agac/")} style="text-decoration:none"><b>YENİ</b> 3D avatar paketi · ayda 1$ →</a>
         <h1 class="kahraman-baslik">Tüm bağlantıların <em>tek sayfada.</em> Bir okutuşla paylaş.</h1>
         <p class="alt">Instagram’dan menüne, WhatsApp’tan mağazana kadar her şeyi tek bir şık sayfada topla. Karekodunu bas, NFC kartına yaz, herkes bir dokunuşla ulaşsın.</p>
-        <form class="ad-al" action={yol("/olustur/")} method="get">
-          <label class="gizli" for="ad">Adın veya işletmenin adı</label>
+        <form class="ad-al" action={yol("/basla/")} method="get">
+          <label class="gizli" for="k">Kullanıcı adın</label>
           <span>nfcmatik/</span>
-          <input id="ad" name="ad" placeholder="adın veya işletmen" autocomplete="off" />
-          <button class="dugme dugme-ana" type="submit">Sayfamı oluştur</button>
+          <input id="k" name="k" placeholder="kullaniciadi" autocomplete="off" required minlength="3" maxlength="30" pattern="[A-Za-z0-9._-çğıöşüÇĞİÖŞÜ@]+" />
+          <button class="dugme dugme-ana" type="submit">Başla</button>
         </form>
         <div class="guven"><span>Ücretsiz</span><span>Üyelik gerekmez</span><span>Karekod + NFC</span></div>
       </div>
       <div class="sahne" aria-hidden="true" inert>
-        <Telefon profil={bul('muzisyen')} sinif="t2" olcek={0.66} />
-        <Telefon profil={bul('kafe')} sinif="t1" olcek={0.66} />
-        <div class="yuzen-kart yk1"><canvas id="kahraman-qr"></canvas><div><b>Limon Kahve Evi</b><small>Masadaki karekodu okut</small></div></div>
+        <Telefon profil={sek('fitness-kocu')} sinif="t2" olcek={0.66} />
+        <Telefon profil={sek('berber')} sinif="t1" olcek={0.66} />
+        <div class="yuzen-kart yk1"><canvas id="kahraman-qr"></canvas><div><b>Mert Usta</b><small>Aynadaki karekodu okut</small></div></div>
         <div class="yuzen-kart yk2"><i></i> Sayfa yayında</div>
       </div>
     </div>
@@ -57,16 +57,20 @@ const ozellikler = [
     <div class="kap bolum-baslik">
       <span class="ust-yazi">Temalar</span>
       <h2>Her işe yakışan bir görünüm</h2>
-      <p>Kafeden fotoğrafçıya, müzisyenden emlak danışmanına. Bir örneğe dokun, canlı sayfasını aç.</p>
+      <p>{SEKTORLER.length} sektörden örnek, 10 tema, 5 düğme stili. Bir örneğe dokun, canlı sayfasını aç.</p>
     </div>
     <div class="vitrin">
-      {ORNEKLER.map((o) => (
-        <div class="vitrin-oge">
-          <div inert><Telefon profil={o.profil} /></div>
-          <a href={yol(`/ornek/${o.slug}/`)}>{o.etiket} <small>· {o.profil.ad}</small></a>
-        </div>
-      ))}
+      {['berber', 'kuafor', 'yazilimci', 'burgerci', 'avukat', 'pastaci', 'dj', 'fitness-kocu', 'tesisatci', 'icerik-ureticisi', 'butik-otel'].map((slug) => {
+        const s = SEKTORLER.find((x) => x.slug === slug)!;
+        return (
+          <div class="vitrin-oge">
+            <div inert><Telefon profil={s.profil} /></div>
+            <a href={yol(`/agac/${s.slug}/`)}>{s.sektor} <small>· {s.profil.ad}</small></a>
+          </div>
+        );
+      })}
     </div>
+    <p style="text-align:center"><a class="dugme dugme-cizgi" href={yol('/agac/')}>Tüm {SEKTORLER.length} sektörü gör</a></p>
   </section>
 
   <section class="bolum bolum-koyu" id="karekod">
@@ -106,7 +110,7 @@ const ozellikler = [
   <section class="kap cagri">
     <h2>Sayfan bir dakika uzağında.</h2>
     <p>Ücretsiz, üyeliksiz. Hemen başla, beğenmezsen sil gitsin.</p>
-    <a class="dugme dugme-ana" href={yol("/olustur/")}>Ücretsiz oluştur</a>
+    <a class="dugme dugme-ana" href={yol("/basla/")}>Ücretsiz oluştur</a>
   </section>
 </Site>
 
@@ -114,6 +118,6 @@ const ozellikler = [
   import { karekodCiz } from '../lib/karekod.js';
   import { yol } from '../lib/yol.js';
   const kok = location.origin + yol('');
-  karekodCiz(document.getElementById('kahraman-qr') as HTMLCanvasElement, `${kok}/ornek/kafe/`, 168);
+  karekodCiz(document.getElementById('kahraman-qr') as HTMLCanvasElement, `${kok}/agac/berber/`, 168);
   karekodCiz(document.getElementById('kart-qr') as HTMLCanvasElement, `${kok}/ornek/nfcmatik/`, 320);
 </script>
