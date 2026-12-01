@@ -104,6 +104,7 @@ export const BOS_PROFIL = {
   bio: '',
   avatar: '',
   avatar3d: '',
+  arkaplan: '',
   tema: 'nane',
   sekil: 'yuvarlak',
   dugme: 'dolgu',
@@ -116,6 +117,9 @@ export function profilHTML(p, { ornek = false, reklamUrl = yol('/olustur/') } = 
   const dugme = DUGMELER[p.dugme] ? p.dugme : 'dolgu';
   const resim = guvenliResim(p.avatar);
   const resim3d = guvenliResim(p.avatar3d);
+  // Arka plan CSS url() yerine <img> olarak basılır: url() içine giren tırnak/parantez
+  // stil enjeksiyonuna kapı açar, src niteliği ise kac() ile kapanır.
+  const arka = guvenliResim(p.arkaplan);
   const kullanici = kullaniciTemizle(p.kullanici);
   const ust = resim3d
     ? `<div class="pf-sahne">
@@ -139,7 +143,8 @@ export function profilHTML(p, { ornek = false, reklamUrl = yol('/olustur/') } = 
         <span class="pf-ok" aria-hidden="true">${ikon('link', 14)}</span></a></li>`;
     })
     .join('');
-  return `<div class="pf${resim3d ? ' pf-3dli' : ''}" data-tema="${tema}" data-sekil="${sekil}" data-dugme="${dugme}">
+  return `<div class="pf${resim3d ? ' pf-3dli' : ''}${arka ? ' pf-arkali' : ''}" data-tema="${tema}" data-sekil="${sekil}" data-dugme="${dugme}">
+  ${arka ? `<img class="pf-arka" src="${kac(arka)}" alt="" aria-hidden="true" loading="lazy" decoding="async">` : ''}
   ${ornek ? '<div class="pf-ornek">Örnek sayfa</div>' : ''}
   <div class="pf-ic">
     ${ust}

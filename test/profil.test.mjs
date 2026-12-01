@@ -53,6 +53,15 @@ test('3D avatar yalnızca güvenli kaynaktan basılır', () => {
   assert.doesNotMatch(html('/x.svg'), /pf-3d/);
 });
 
+test('arka plan görseli yalnızca güvenli kaynaktan, <img> olarak basılır', () => {
+  const html = (src) => profilHTML({ ...profil, arkaplan: src });
+  assert.match(html('/arka/kafe.webp'), /class="pf pf-arkali"[^>]*>\s*<img class="pf-arka" src="\/arka\/kafe\.webp"/);
+  for (const kotu of ['javascript:alert(1)', '//kotu.example/x.webp', '/x.svg', 'x.webp") ; background:url(//kotu']) {
+    assert.doesNotMatch(html(kotu), /pf-arka/, kotu);
+  }
+  assert.doesNotMatch(html(''), /pf-arka/);
+});
+
 test('kullanıcı adı temizlenir, düğme stili beyaz listeye düşer', async () => {
   const { kullaniciTemizle } = await import('../src/lib/profil.js');
   assert.equal(kullaniciTemizle('@Şükrü Öz!'), 'sukruoz');
@@ -64,7 +73,12 @@ test('her sektör örneği geçerli ve benzersiz', async () => {
   const slug = new Set(SEKTORLER.map((s) => s.slug));
   assert.equal(slug.size, SEKTORLER.length);
   assert.equal(SEKTORLER.filter((s) => s.profil.avatar3d).length, 5);
-  for (const s of SEKTORLER) assert.ok(s.profil.linkler.length >= 3, s.slug + ' az bağlantı');
+  const { existsSync } = await import('node:fs');
+  for (const s of SEKTORLER) {
+    assert.ok(s.profil.linkler.length >= 3, s.slug + ' az bağlantı');
+    // Eksik dosya sayfada sessizce boş arka plan olarak görünürdü; diskte olduğu burada ölçülür.
+    assert.ok(existsSync(new URL(`../public/arka/${s.slug}.webp`, import.meta.url)), s.slug + ' arka plan görseli yok');
+  }
 });
 
 test('Stripe ödeme bağlantısına kullanıcı adı eklenir', async () => {

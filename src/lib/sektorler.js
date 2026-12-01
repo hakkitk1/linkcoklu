@@ -192,6 +192,7 @@ export const SEKTORLER = HAM.map(([slug, sektor, kategori, ad, kullanici, bio, t
   profil: {
     kullanici, ad, bio, tema, sekil, dugme, avatar: '',
     avatar3d: avatar ? yol(`/avatar/${avatar}-avatar.webp`) : '',
+    arkaplan: yol(`/arka/${slug}.webp`),
     linkler: linkler.map(L),
   },
   once: avatar ? yol(`/avatar/${avatar}-once.webp`) : null,
