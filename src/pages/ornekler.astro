@@ -1,4 +1,5 @@
 ---
+import { yol } from '../lib/yol.js';
 import Site from '../layouts/Site.astro';
 import Telefon from '../components/Telefon.astro';
 import { ORNEKLER } from '../lib/ornekler.js';
@@ -15,11 +16,11 @@ import { ORNEKLER } from '../lib/ornekler.js';
         {ORNEKLER.map((o) => (
           <div class="vitrin-oge">
             <div inert><Telefon profil={o.profil} /></div>
-            <a href={`/ornek/${o.slug}`}>{o.etiket} <small>· {o.profil.ad}</small></a>
+            <a href={yol(`/ornek/${o.slug}/`)}>{o.etiket} <small>· {o.profil.ad}</small></a>
           </div>
         ))}
       </div>
-      <p style="text-align:center;margin-top:64px"><a class="dugme dugme-ana" href="/olustur">Kendi sayfanı oluştur</a></p>
+      <p style="text-align:center;margin-top:64px"><a class="dugme dugme-ana" href={yol("/olustur/")}>Kendi sayfanı oluştur</a></p>
     </div>
   </section>
 </Site>

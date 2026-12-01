@@ -1,4 +1,5 @@
 ---
+import { yol } from '../lib/yol.js';
 import Site from '../layouts/Site.astro';
 import Telefon from '../components/Telefon.astro';
 import { ORNEKLER } from '../lib/ornekler.js';
@@ -20,7 +21,7 @@ const ozellikler = [
         <span class="rozet"><b>YENİ</b> Karekod kartı artık tek tıkla</span>
         <h1 class="kahraman-baslik">Tüm bağlantıların <em>tek sayfada.</em> Bir okutuşla paylaş.</h1>
         <p class="alt">Instagram’dan menüne, WhatsApp’tan mağazana kadar her şeyi tek bir şık sayfada topla. Karekodunu bas, NFC kartına yaz, herkes bir dokunuşla ulaşsın.</p>
-        <form class="ad-al" action="/olustur" method="get">
+        <form class="ad-al" action={yol("/olustur/")} method="get">
           <label class="gizli" for="ad">Adın veya işletmenin adı</label>
           <span>nfcmatik/</span>
           <input id="ad" name="ad" placeholder="adın veya işletmen" autocomplete="off" />
@@ -62,7 +63,7 @@ const ozellikler = [
       {ORNEKLER.map((o) => (
         <div class="vitrin-oge">
           <div inert><Telefon profil={o.profil} /></div>
-          <a href={`/ornek/${o.slug}`}>{o.etiket} <small>· {o.profil.ad}</small></a>
+          <a href={yol(`/ornek/${o.slug}/`)}>{o.etiket} <small>· {o.profil.ad}</small></a>
         </div>
       ))}
     </div>
@@ -79,7 +80,7 @@ const ozellikler = [
           <li><b>2</b>Sayfanın altındaki davet, ona da kendi sayfasını açmayı önerir.</li>
           <li><b>3</b>Yeni sayfa yeni bir kart, yeni bir kart yeni bir okuyucu demek.</li>
         </ul>
-        <p style="margin-top:28px"><a class="dugme dugme-yesil" href="/olustur">Kartımı oluştur</a></p>
+        <p style="margin-top:28px"><a class="dugme dugme-yesil" href={yol("/olustur/")}>Kartımı oluştur</a></p>
       </div>
       <div class="kart-onizleme" aria-hidden="true">
         <div class="kb"><strong>Kerem Demir</strong><canvas id="kart-qr"></canvas><small>Telefon kamerasıyla okut</small></div>
@@ -105,13 +106,14 @@ const ozellikler = [
   <section class="kap cagri">
     <h2>Sayfan bir dakika uzağında.</h2>
     <p>Ücretsiz, üyeliksiz. Hemen başla, beğenmezsen sil gitsin.</p>
-    <a class="dugme dugme-ana" href="/olustur">Ücretsiz oluştur</a>
+    <a class="dugme dugme-ana" href={yol("/olustur/")}>Ücretsiz oluştur</a>
   </section>
 </Site>
 
 <script>
   import { karekodCiz } from '../lib/karekod.js';
-  const kok = location.origin;
-  karekodCiz(document.getElementById('kahraman-qr') as HTMLCanvasElement, `${kok}/ornek/kafe`, 168);
-  karekodCiz(document.getElementById('kart-qr') as HTMLCanvasElement, `${kok}/ornek/nfcmatik`, 320);
+  import { yol } from '../lib/yol.js';
+  const kok = location.origin + yol('');
+  karekodCiz(document.getElementById('kahraman-qr') as HTMLCanvasElement, `${kok}/ornek/kafe/`, 168);
+  karekodCiz(document.getElementById('kart-qr') as HTMLCanvasElement, `${kok}/ornek/nfcmatik/`, 320);
 </script>

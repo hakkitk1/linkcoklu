@@ -1,3 +1,5 @@
+import { yol } from './yol.js';
+
 // Profil verisi, temalar ve tek kaynaklı profil çizimi.
 // Aynı profilHTML() hem derlemede (örnek sayfalar) hem tarayıcıda
 // (düzenleyici önizlemesi, /p görüntüleyici) çalışır; iki kopya yok.
@@ -89,7 +91,7 @@ export const BOS_PROFIL = {
   linkler: [],
 };
 
-export function profilHTML(p, { ornek = false, reklamUrl = '/olustur' } = {}) {
+export function profilHTML(p, { ornek = false, reklamUrl = yol('/olustur/') } = {}) {
   const tema = TEMALAR[p.tema] ? p.tema : 'nane';
   const sekil = SEKILLER[p.sekil] ? p.sekil : 'yuvarlak';
   const resim = guvenliResim(p.avatar);

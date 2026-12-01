@@ -29,6 +29,8 @@ npm run build    # dist/ klasörüne statik çıktı
 npm test         # paylaşım bağlantısı + güvenlik testleri
 ```
 
+Canlı: https://hakkitk1.github.io/linkcoklu/ (main dalına her push GitHub Actions ile yayınlanır).
+
 `dist/` klasörü herhangi bir statik barındırmaya (Natro, Hostinger,
 GitHub Pages, Netlify) olduğu gibi yüklenebilir.
 

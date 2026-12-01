@@ -112,6 +112,7 @@ import { TEMALAR, SEKILLER, IKON_ADLARI, ikon } from '../lib/profil.js';
 <script>
   import { BOS_PROFIL, profilHTML, kodla, basHarfler } from '../lib/profil.js';
   import { karekodCiz, kartIndir, KAREKOD_UYARI_SINIRI } from '../lib/karekod.js';
+  import { yol } from '../lib/yol.js';
 
   const ANAHTAR = 'nfcmatik:profil';
   const $ = (id: string) => document.getElementById(id) as any;
@@ -153,7 +154,7 @@ import { TEMALAR, SEKILLER, IKON_ADLARI, ikon } from '../lib/profil.js';
   }
 
   async function paylasimGuncelle() {
-    paylasUrl = `${location.origin}/p#${await kodla(p)}`;
+    paylasUrl = `${location.origin}${yol('/p/')}#${await kodla(p)}`;
     $('paylas-url').value = paylasUrl;
     $('ac').href = paylasUrl;
     $('uzun-uyari').hidden = paylasUrl.length <= KAREKOD_UYARI_SINIRI;
@@ -316,7 +317,7 @@ import { TEMALAR, SEKILLER, IKON_ADLARI, ikon } from '../lib/profil.js';
   $('sifirla').addEventListener('click', () => {
     if (!confirm('Bu tarayıcıdaki taslak silinsin mi?')) return;
     localStorage.removeItem(ANAHTAR);
-    location.href = '/olustur';
+    location.href = yol('/olustur/');
   });
   $('onizle-ac').addEventListener('click', (e: any) => {
     const acik = $('onizleme-alani').classList.toggle('acik');

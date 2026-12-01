@@ -1,4 +1,5 @@
 ---
+import { yol } from '../lib/yol.js';
 import '../styles/global.css';
 interface Props { baslik: string; aciklama?: string; cerceve?: boolean }
 const { baslik, aciklama = 'Tüm bağlantıların tek sayfada, karekodu ve NFC kartıyla paylaş. Ücretsiz, üyeliksiz.', cerceve = true } = Astro.props;
@@ -20,12 +21,12 @@ const { baslik, aciklama = 'Tüm bağlantıların tek sayfada, karekodu ve NFC k
     {cerceve && (
       <header class="ust">
         <div class="kap ust-ic">
-          <a class="logo" href="/"><span class="logo-isaret"></span>nfcmatik</a>
+          <a class="logo" href={yol("/")}><span class="logo-isaret"></span>nfcmatik</a>
           <nav class="menu" aria-label="Ana menü">
-            <a href="/#nasil">Nasıl çalışır</a>
-            <a href="/ornekler">Örnekler</a>
-            <a href="/#karekod">Karekod kartı</a>
-            <a class="dugme dugme-ana dugme-kucuk" href="/olustur">Ücretsiz oluştur</a>
+            <a href={yol("/#nasil")}>Nasıl çalışır</a>
+            <a href={yol("/ornekler/")}>Örnekler</a>
+            <a href={yol("/#karekod")}>Karekod kartı</a>
+            <a class="dugme dugme-ana dugme-kucuk" href={yol("/olustur/")}>Ücretsiz oluştur</a>
           </nav>
         </div>
       </header>
@@ -34,10 +35,10 @@ const { baslik, aciklama = 'Tüm bağlantıların tek sayfada, karekodu ve NFC k
     {cerceve && (
       <footer class="alt">
         <div class="kap alt-ic">
-          <a class="logo" href="/" style="font-size:16px"><span class="logo-isaret" style="width:24px;height:24px"></span>nfcmatik</a>
+          <a class="logo" href={yol("/")} style="font-size:16px"><span class="logo-isaret" style="width:24px;height:24px"></span>nfcmatik</a>
           <nav>
-            <a href="/olustur">Oluştur</a>
-            <a href="/ornekler">Örnekler</a>
+            <a href={yol("/olustur/")}>Oluştur</a>
+            <a href={yol("/ornekler/")}>Örnekler</a>
             <a href="https://github.com/hakkitk1/linkcoklu">GitHub</a>
           </nav>
         </div>
