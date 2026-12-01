@@ -66,3 +66,10 @@ test('her sektör örneği geçerli ve benzersiz', async () => {
   assert.equal(SEKTORLER.filter((s) => s.profil.avatar3d).length, 5);
   for (const s of SEKTORLER) assert.ok(s.profil.linkler.length >= 3, s.slug + ' az bağlantı');
 });
+
+test('Stripe ödeme bağlantısına kullanıcı adı eklenir', async () => {
+  const { odemeAdresi } = await import('../src/lib/ayarlar.js');
+  assert.equal(odemeAdresi('https://buy.stripe.com/test_abc', 'ayse.kaya'), 'https://buy.stripe.com/test_abc?client_reference_id=ayse_kaya');
+  assert.equal(odemeAdresi('https://buy.stripe.com/test_abc', ''), 'https://buy.stripe.com/test_abc');
+  assert.throws(() => odemeAdresi('javascript:alert(1)', 'x'));
+});

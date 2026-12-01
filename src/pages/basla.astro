@@ -133,6 +133,7 @@ const KATEGORI = [
   import { BOS_PROFIL, profilHTML, kodla, kullaniciTemizle, ikon } from '../lib/profil.js';
   import { karekodCiz } from '../lib/karekod.js';
   import { yol } from '../lib/yol.js';
+  import { odemeAdresi } from '../lib/ayarlar.js';
 
   const ANAHTAR = 'nfcmatik:profil';
   const $ = (id: string) => document.getElementById(id) as any;
@@ -284,20 +285,35 @@ const KATEGORI = [
       durum.textContent = 'Avatar paketi için ödeme altyapısı henüz bağlanmadı. Şimdilik bu adımı atlayabilir, fotoğrafını ücretsiz profil resmi yapabilirsin.';
       return;
     }
-    window.open(paket.odemeUrl, '_blank', 'noopener');
-    durum.innerHTML = '';
-    durum.append('Ödeme sayfası yeni sekmede açıldı. Ödeme tamamlanınca fotoğrafını ve kullanıcı adını (@' + p.kullanici + ') bize gönder; avatarın sayfana eklensin.');
-    if (paket.teslimWhatsapp) {
-      const a = document.createElement('a');
-      a.href = `https://wa.me/${paket.teslimWhatsapp}?text=${encodeURIComponent(`Avatar paketi: @${p.kullanici}`)}`;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.className = 'dugme dugme-ana dugme-kucuk';
-      a.style.marginTop = '10px';
-      a.textContent = 'Fotoğrafı WhatsApp’tan gönder';
-      durum.append(document.createElement('br'), a);
+    try {
+      // Aynı sekmede gidilir: taslak tarayıcıda saklı, Stripe ödeme sonrası
+      // ?odeme=tamam#avatar ile buraya geri döndürür.
+      location.href = odemeAdresi(paket.odemeUrl, p.kullanici);
+    } catch (e) {
+      console.error('Ödeme bağlantısı geçersiz:', e);
+      durum.textContent = 'Ödeme bağlantısı hatalı tanımlanmış; site yöneticisine haber ver.';
     }
   });
+
+  // Stripe dönüşü. Bu adres elle de yazılabileceği için hiçbir hak açmaz;
+  // yalnızca bir sonraki adımı (fotoğrafı göndermeyi) gösterir.
+  function odemeDonusu() {
+    const durum = $('odeme-durum');
+    durum.hidden = false;
+    durum.replaceChildren(`Teşekkürler! Ödemen Stripe’a ulaştığında @${p.kullanici || 'kullanıcı adın'} için avatar hazırlanır. Şimdi yüzünün net göründüğü bir fotoğrafını gönder.`);
+    if (!paket.teslimWhatsapp) {
+      durum.append(document.createElement('br'), 'Fotoğraf gönderme hattı henüz tanımlı değil; site yöneticisiyle iletişime geç.');
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = `https://wa.me/${paket.teslimWhatsapp}?text=${encodeURIComponent(`Avatar paketi: @${p.kullanici}`)}`;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.className = 'dugme dugme-ana dugme-kucuk';
+    a.style.marginTop = '10px';
+    a.textContent = 'Fotoğrafı WhatsApp’tan gönder';
+    durum.append(document.createElement('br'), a);
+  }
   document.querySelector('.sh-adim[data-adim="4"]')!.addEventListener('submit', (e) => { e.preventDefault(); git(5); });
 
   // 5 — tema, düğme, paylaşım
@@ -342,4 +358,5 @@ const KATEGORI = [
   isaretle();
   kaydet();
   git(location.hash === '#avatar' ? 4 : 1);
+  if (new URLSearchParams(location.search).get('odeme') === 'tamam') odemeDonusu();
 </script>

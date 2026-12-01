@@ -29,7 +29,7 @@ oluşturucuya gelir.
 her biri için orijinal fotoğraf + avatar; kişiler kurgusal).
 Satış statik sitede dış bağlantıyla yürür; `src/lib/ayarlar.js` içinde:
 
-- `odemeUrl`: ödeme sağlayıcısının ödeme bağlantısı (Shopier, iyzico, Stripe Payment Link…)
+- `odemeUrl`: Stripe Payment Link (1 USD, aylık yinelenen). Kurulum adımları dosyanın başında; kullanıcı adı `client_reference_id` olarak eklenir, ödeme sonrası `/basla/?odeme=tamam#avatar` adresine dönülür
 - `teslimWhatsapp`: ödeme sonrası fotoğrafın gönderileceği hat
 
 İkisi boşken sayfa "ödeme henüz bağlanmadı" der, satın alındı gibi davranmaz.
